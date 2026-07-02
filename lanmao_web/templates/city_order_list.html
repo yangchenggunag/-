@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>{{city.city_name}} 订单</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:微软雅黑}
+        body{display:flex;height:100vh;overflow:hidden}
+        .sidebar{width:240px;background:#165dff;color:white;padding-top:30px}
+        .sidebar-title{font-size:26px;text-align:center;padding-bottom:20px;margin:0 15px;border-bottom:1px solid rgba(255,255,255,0.2)}
+        .menu-item{padding:14px 25px;cursor:pointer}
+        .menu-item:hover{background:rgba(255,255,255,0.15)}
+        .main{flex:1;background:#f5f7fa;padding:30px;overflow-y:auto}
+        .top{display:flex;justify-content:space-between;margin-bottom:25px;align-items:center}
+        .top h2{font-size:28px;color:#333}
+        .add{padding:10px 24px;background:#165dff;color:white;border:none;border-radius:8px;cursor:pointer;font-size:16px}
+        table{width:100%;background:white;border-collapse:collapse;border-radius:10px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,0.05)}
+        th{background:#165dff;color:white;padding:14px;text-align:center;font-size:16px}
+        td{padding:12px;text-align:center;border-bottom:1px solid #eee;font-size:15px}
+        .oper-btn{padding:6px 12px;border-radius:6px;text-decoration:none;margin:0 5px;display:inline-block;font-size:14px}
+        .edit-btn{background:#1890ff;color:white}
+        .del-btn{background:#ff4d4f;color:white}
+        .mask{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);align-items:center;justify-content:center;z-index:999}
+        .modal{background:white;padding:35px;border-radius:12px;width:600px}
+        .modal h3{margin-bottom:20px;color:#333;font-size:20px}
+        .form-item{margin-bottom:18px}
+        .form-item label{display:block;margin-bottom:8px;color:#666;font-size:15px}
+        .form-item input, .form-item select{width:100%;height:42px;padding:0 12px;border:1px solid #ddd;border-radius:8px;font-size:16px}
+        .btns{display:flex;gap:15px;justify-content:flex-end;margin-top:25px}
+        .btn{padding:10px 20px;border-radius:8px;cursor:pointer;font-size:16px;border:none}
+        .cancel-btn{background:#f0f0f0;color:#666}
+        .confirm-btn{background:#165dff;color:white}
+        .del-confirm-btn{background:#ff4d4f;color:white}
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-title">Lan猫网络</div>
+        <div class="menu-item" onclick="location.href='/home'">首页总览</div>
+        <div class="menu-item" onclick="location.href='/order_city'">订单信息</div>
+        <div class="menu-item" onclick="location.href='/all_order'">订单总预览</div>
+        <div class="menu-item" onclick="location.href='/visual'">数据可视化分析</div>
+        <div class="menu-item">用户管理</div>
+        <div class="menu-item">系统设置</div>
+        <div class="menu-item" onclick="location.href='/logout'">退出登录</div>
+    </div>
+    <div class="main">
+        <div class="top">
+            <h2>{{city.city_name}} 订单信息</h2>
+            <button class="add" id="openOrderModal">添加订单</button>
+        </div>
+        <table>
+            <tr>
+                <th>编号</th>
+                <th>平台</th>
+                <th>金额</th>
+                <th>阿姨提成</th>
+                <th>顾客</th>
+                <th>电话</th>
+                <th>地址</th>
+                <th>阿姨</th>
+                <th>阿姨电话</th>
+                <th>评分</th>
+                <th>操作</th>
+            </tr>
+            {% for o in orders %}
+            <tr>
+                <td>{{o.order_id}}</td>
+                <td>{{o.platform}}</td>
+                <td>{{o.order_money}}</td>
+                <td>{{o.aunt_commission}}</td>
+                <td>{{o.customer_name}}</td>
+                <td>{{o.customer_phone}}</td>
+                <td>{{o.address}}</td>
+                <td>{{o.aunt_name}}</td>
+                <td>{{o.aunt_phone}}</td>
+                <td>{{o.customer_score if o.customer_score else '无'}}</td>
+                <td>
+                    <a href="/edit_order/{{o.order_id}}" class="oper-btn edit-btn">修改</a>
+                    <a href="javascript:openDelOrderModal({{o.order_id}})" class="oper-btn del-btn">删除</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <!-- 添加订单弹窗 -->
+    <div class="mask" id="orderModal">
+        <div class="modal">
+            <h3>新增订单</h3>
+            <form method="post" action="/add_order">
+                <div class="form-item">
+                    <label>所属城市</label>
+                    <select name="city_id" required>
+                        {% for c in all_citys %}
+                        <option value="{{c.city_id}}" {% if c.city_id == city.city_id %}selected{% endif %}>{{c.city_name}}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-item">
+                    <label>下单平台</label>
+                    <input name="platform" placeholder="如：闲鱼、微信、线下" required>
+                </div>
+                <div class="form-item">
+                    <label>订单金额</label>
+                    <input name="order_money" type="number" placeholder="如：90" required>
+                </div>
+                <div class="form-item">
+                    <label>阿姨提成</label>
+                    <input name="aunt_commission" type="number" placeholder="如：65" required>
+                </div>
+                <div class="form-item">
+                    <label>顾客姓名</label>
+                    <input name="customer_name" placeholder="如：杨先生" required>
+                </div>
+                <div class="form-item">
+                    <label>顾客电话</label>
+                    <input name="customer_phone" placeholder="如：17315095039" required>
+                </div>
+                <div class="form-item">
+                    <label>顾客地址</label>
+                    <input name="address" placeholder="如：常州市xx小区" required>
+                </div>
+                <div class="form-item">
+                    <label>阿姨姓名</label>
+                    <input name="aunt_name" placeholder="如：花开富贵" required>
+                </div>
+                <div class="form-item">
+                    <label>阿姨电话</label>
+                    <input name="aunt_phone" placeholder="如：159000000" required>
+                </div>
+                <div class="form-item">
+                    <label>顾客评分（选填）</label>
+                    <input name="customer_score" placeholder="如：5星、满意">
+                </div>
+                <div class="btns">
+                    <button type="button" class="btn cancel-btn" id="closeOrderModal">取消</button>
+                    <button type="submit" class="btn confirm-btn">确认添加</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 删除订单确认弹窗 -->
+    <div class="mask" id="delOrderModal">
+        <div class="modal">
+            <h3>确认删除订单</h3>
+            <p>删除后订单数据无法恢复，是否确定？</p>
+            <div class="btns">
+                <button type="button" class="btn cancel-btn" onclick="closeDelOrderModal()">取消</button>
+                <a href="" id="delOrderLink" class="btn del-confirm-btn">确认删除</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('openOrderModal').onclick = () => document.getElementById('orderModal').style.display = 'flex';
+        document.getElementById('closeOrderModal').onclick = () => document.getElementById('orderModal').style.display = 'none';
+
+        let delOrderModal = document.getElementById('delOrderModal');
+        let delOrderLink = document.getElementById('delOrderLink');
+        function openDelOrderModal(orderId) {
+            delOrderLink.href = `/delete_order/${orderId}`;
+            delOrderModal.style.display = 'flex';
+        }
+        function closeDelOrderModal() {
+            delOrderModal.style.display = 'none';
+        }
+    </script>
+</body>
+</html>

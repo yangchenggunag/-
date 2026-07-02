@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>城市订单</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:微软雅黑}
+        body{display:flex;height:100vh;overflow:hidden}
+        .sidebar{width:240px;background:#165dff;color:white;padding-top:30px}
+        .sidebar-title{font-size:26px;text-align:center;padding-bottom:20px;margin:0 15px;border-bottom:1px solid rgba(255,255,255,0.2)}
+        .menu-item{padding:14px 25px;cursor:pointer}
+        .menu-item:hover{background:rgba(255,255,255,0.15)}
+        .main{flex:1;background:#f5f7fa;padding:30px;overflow-y:auto}
+        .top{display:flex;justify-content:space-between;margin-bottom:30px;align-items:center}
+        .top h2{font-size:28px;color:#333}
+        .add{padding:10px 24px;background:#165dff;color:white;border:none;border-radius:8px;cursor:pointer;font-size:16px}
+        .cards{display:grid;grid-template-columns:repeat(auto-fill, 280px);gap:25px}
+        .card{background:white;padding:25px;border-radius:12px;text-align:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.08);position:relative;transition:all 0.3s}
+        .card:hover{transform:translateY(-5px);box-shadow:0 8px 20px rgba(22,93,255,0.15)}
+        .card .del-btn{position:absolute;top:15px;right:15px;width:32px;height:32px;border-radius:50%;background:#ff4d4f;color:white;border:none;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center}
+        .card .del-btn:disabled{background:#ccc;cursor:not-allowed}
+        .card h3{font-size:24px;color:#165dff;margin-bottom:15px}
+        .card .order-count{font-size:16px;color:#666;margin-top:10px}
+        .mask{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);align-items:center;justify-content:center;z-index:999}
+        .modal{background:white;padding:30px;border-radius:12px;width:400px}
+        .modal h3{margin-bottom:20px;color:#333}
+        input{width:100%;height:42px;padding:0 10px;border:1px solid #ddd;border-radius:8px;margin-bottom:20px;font-size:16px}
+        .btns{display:flex;gap:15px;justify-content:flex-end;margin-top:20px}
+        .btn{padding:10px 20px;border-radius:8px;cursor:pointer;font-size:16px;border:none}
+        .cancel-btn{background:#f0f0f0;color:#666}
+        .confirm-btn{background:#165dff;color:white}
+        .del-confirm-btn{background:#ff4d4f;color:white}
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-title">Lan猫网络</div>
+        <div class="menu-item" onclick="location.href='/home'">首页总览</div>
+        <div class="menu-item" onclick="location.href='/order_city'">订单信息</div>
+        <div class="menu-item" onclick="location.href='/all_order'">订单总预览</div>
+        <div class="menu-item" onclick="location.href='/visual'">数据可视化分析</div>
+        <div class="menu-item">用户管理</div>
+        <div class="menu-item">系统设置</div>
+        <div class="menu-item" onclick="location.href='/logout'">退出登录</div>
+    </div>
+    <div class="main">
+        <div class="top">
+            <h2>城市订单列表</h2>
+            <button class="add" id="openCityModal">添加城市</button>
+        </div>
+        <div class="cards">
+            {% for c in citys %}
+            <div class="card" onclick="location.href='/city_order/{{c.city_id}}'">
+                <button class="del-btn"
+                        {% if c.order_count > 0 %}disabled title="该城市存在订单，无法删除"{% else %}onclick="event.stopPropagation();openDelModal({{c.city_id}})"{% endif %}>
+                    ×
+                </button>
+                <h3>{{c.city_name}}</h3>
+                <div class="order-count">订单数量：{{c.order_count}}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 添加城市弹窗 -->
+    <div class="mask" id="cityModal">
+        <div class="modal">
+            <h3>新增城市</h3>
+            <form method="post" action="/add_city">
+                <input name="city_name" placeholder="输入城市名称，例如：苏州" required>
+                <div class="btns">
+                    <button type="button" class="btn cancel-btn" id="closeCityModal">取消</button>
+                    <button type="submit" class="btn confirm-btn">确认添加</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 删除城市确认弹窗 -->
+    <div class="mask" id="delCityModal">
+        <div class="modal">
+            <h3>确认删除城市</h3>
+            <p>删除后该城市数据无法恢复，是否继续？</p>
+            <div class="btns">
+                <button type="button" class="btn cancel-btn" onclick="closeDelModal()">取消</button>
+                <a href="" id="delCityLink" class="btn del-confirm-btn">确认删除</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('openCityModal').onclick = () => document.getElementById('cityModal').style.display = 'flex';
+        document.getElementById('closeCityModal').onclick = () => document.getElementById('cityModal').style.display = 'none';
+
+        let delCityModal = document.getElementById('delCityModal');
+        let delCityLink = document.getElementById('delCityLink');
+        function openDelModal(cityId) {
+            delCityLink.href = `/delete_city/${cityId}`;
+            delCityModal.style.display = 'flex';
+        }
+        function closeDelModal() {
+            delCityModal.style.display = 'none';
+        }
+    </script>
+</body>
+</html>

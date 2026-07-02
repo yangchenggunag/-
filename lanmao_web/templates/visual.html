@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>Lan猫网络 - 订单数据可视化分析大屏</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:微软雅黑;color:#fff}
+        body{display:flex;height:100vh;overflow:hidden;background:#0f172a}
+        .sidebar{width:240px;background:#165dff;color:white;padding-top:30px}
+        .sidebar-title{font-size:26px;text-align:center;padding-bottom:20px;margin:0 15px;border-bottom:1px solid rgba(255,255,255,0.2)}
+        .menu-item{padding:14px 25px;cursor:pointer}
+        .menu-item:hover{background:rgba(255,255,255,0.15)}
+        .main{flex:1;padding:25px;overflow-y:auto}
+        .page-title{font-size:30px;margin-bottom:25px;color:#ffffff;font-weight:bold}
+        .kpi-row{display:grid;grid-template-columns:repeat(4, 1fr);gap:20px;margin-bottom:30px}
+        .kpi-card{background:#1e293b;padding:25px;border-radius:14px;border-left:5px solid #165dff;box-shadow:0 0 15px rgba(22,93,255,0.1)}
+        .kpi-label{font-size:16px;color:#94a3b8;margin-bottom:10px}
+        .kpi-value{font-size:32px;font-weight:bold;color:#fff}
+        .chart-grid{display:grid;grid-template-columns:repeat(3, 1fr);gap:20px}
+        .chart-box{background:#1e293b;border-radius:14px;padding:20px;height:420px}
+        .chart-title{font-size:18px;margin-bottom:15px;color:#e2e8f0}
+        .chart{width:100%;height:calc(100% - 40px)}
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-title">Lan猫网络</div>
+        <div class="menu-item" onclick="location.href='/home'">首页总览</div>
+        <div class="menu-item" onclick="location.href='/order_city'">订单信息</div>
+        <div class="menu-item" onclick="location.href='/all_order'">订单总预览</div>
+        <div class="menu-item" onclick="location.href='/visual'">数据可视化分析</div>
+        <div class="menu-item">用户管理</div>
+        <div class="menu-item">系统设置</div>
+        <div class="menu-item" onclick="location.href='/logout'">退出登录</div>
+    </div>
+
+    <div class="main">
+        <div class="page-title">订单全维度智能分析大屏</div>
+
+        <!-- 顶部核心KPI指标 -->
+        <div class="kpi-row">
+            <div class="kpi-card">
+                <div class="kpi-label">累计订单总量</div>
+                <div class="kpi-value">{{ total_order }}</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">全部订单总营收(元)</div>
+                <div class="kpi-value">{{ total_money }}</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">阿姨总提成(元)</div>
+                <div class="kpi-value">{{ total_commission }}</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">平均客单价(元)</div>
+                <div class="kpi-value">{{ avg_price }}</div>
+            </div>
+        </div>
+
+        <!-- 六大图表区域 -->
+        <div class="chart-grid">
+            <div class="chart-box">
+                <div class="chart-title">各城市销售额&订单量双轴对比</div>
+                <div class="chart" id="chart1"></div>
+            </div>
+            <div class="chart-box">
+                <div class="chart-title">下单渠道订单数量分布</div>
+                <div class="chart" id="chart2"></div>
+            </div>
+            <div class="chart-box">
+                <div class="chart-title">阿姨业绩提成排行榜</div>
+                <div class="chart" id="chart3"></div>
+            </div>
+            <div class="chart-box">
+                <div class="chart-title">各城市订单数量环形占比</div>
+                <div class="chart" id="chart4"></div>
+            </div>
+            <div class="chart-box">
+                <div class="chart-title">各渠道营收金额占比</div>
+                <div class="chart" id="chart5"></div>
+            </div>
+            <div class="chart-box">
+                <div class="chart-title">城市营收与阿姨提成差值对比</div>
+                <div class="chart" id="chart6"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const cityStat = {{ city_stat | tojson }};
+        const platformList = {{ platform_list | tojson }};
+        const auntRank = {{ aunt_rank | tojson }};
+
+        // 图表1：城市双轴柱状图
+        const chart1 = echarts.init(document.getElementById("chart1"));
+        chart1.setOption({
+            tooltip:{trigger:"axis"},
+            legend:{data:["订单数量","城市总销售额"],textStyle:{color:"#fff"}},
+            xAxis:{type:"category",data:cityStat.map(item=>item.city_name),axisLine:{lineStyle:{color:"#475569"}}},
+            yAxis:[
+                {type:"value",name:"订单数",axisLine:{lineStyle:{color:"#475569"}}},
+                {type:"value",name:"销售额",axisLine:{lineStyle:{color:"#475569"}}},
+            ],
+            series:[
+                {name:"订单数量",type:"bar",data:cityStat.map(i=>i.order_count),color:"#3b82f6"},
+                {name:"城市总销售额",type:"line",yAxisIndex:1,data:cityStat.map(i=>i.sales),color:"#22c55e"}
+            ],
+            backgroundColor:"transparent"
+        });
+
+        // 图表2：渠道订单饼图
+        const chart2 = echarts.init(document.getElementById("chart2"));
+        chart2.setOption({
+            tooltip:{trigger:"item"},
+            series:[{type:"pie",radius:"60%",data:platformList.map(p=>({name:p.name,value:p.order_num}))}],
+            backgroundColor:"transparent"
+        });
+
+        // 图表3：阿姨提成横向排行
+        const chart3 = echarts.init(document.getElementById("chart3"));
+        chart3.setOption({
+            tooltip:{trigger:"axis"},
+            xAxis:{type:"value",axisLine:{lineStyle:{color:"#475569"}}},
+            yAxis:{type:"category",data:auntRank.reverse().map(i=>i.name),axisLine:{lineStyle:{color:"#475569"}}},
+            series:[{type:"bar",data:auntRank.map(i=>i.total_comm),color:"#f97316"}],
+            backgroundColor:"transparent"
+        });
+
+        // 图表4：城市订单环形图
+        const chart4 = echarts.init(document.getElementById("chart4"));
+        chart4.setOption({
+            tooltip:{trigger:"item"},
+            series:[{type:"pie",radius:["40%","70%"],data:cityStat.map(i=>({name:i.city_name,value:i.order_count}))}],
+            backgroundColor:"transparent"
+        });
+
+        // 图表5：渠道营收饼图
+        const chart5 = echarts.init(document.getElementById("chart5"));
+        chart5.setOption({
+            tooltip:{trigger:"item"},
+            series:[{type:"pie",radius:"60%",data:platformList.map(p=>({name:p.name,value:p.sales}))}],
+            backgroundColor:"transparent"
+        });
+
+        // 图表6：营收提成差值折线
+        const chart6 = echarts.init(document.getElementById("chart6"));
+        chart6.setOption({
+            tooltip:{trigger:"axis"},
+            legend:{data:["城市总营收","阿姨总提成"],textStyle:{color:"#fff"}},
+            xAxis:{type:"category",data:cityStat.map(i=>i.city_name),axisLine:{lineStyle:{color:"#475569"}}},
+            yAxis:{axisLine:{lineStyle:{color:"#475569"}}},
+            series:[
+                {name:"城市总营收",type:"line",data:cityStat.map(i=>i.sales),color:"#3b82f6"},
+                {name:"阿姨总提成",type:"line",data:cityStat.map(i=>i.commission),color:"#ef4444"}

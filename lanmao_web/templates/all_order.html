@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>订单总预览</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:微软雅黑}
+        body{display:flex;height:100vh;overflow:hidden}
+        .sidebar{width:240px;background:#165dff;color:white;padding-top:30px}
+        .sidebar-title{font-size:26px;text-align:center;padding-bottom:20px;margin:0 15px;border-bottom:1px solid rgba(255,255,255,0.2)}
+        .menu-item{padding:14px 25px;cursor:pointer}
+        .menu-item:hover{background:rgba(255,255,255,0.15)}
+        .main{flex:1;background:#f5f7fa;padding:30px;overflow-y:auto}
+        .top{display:flex;justify-content:space-between;margin-bottom:20px;align-items:center}
+        select{padding:8px 12px;border-radius:8px;border:1px solid #ddd;font-size:15px}
+        table{width:100%;background:white;border-collapse:collapse;border-radius:10px;overflow:hidden}
+        th{background:#165dff;color:white;padding:12px;text-align:center}
+        td{padding:12px;border-bottom:1px solid #eee;text-align:center}
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-title">Lan猫网络</div>
+        <div class="menu-item" onclick="location.href='/home'">首页总览</div>
+        <div class="menu-item" onclick="location.href='/order_city'">订单信息</div>
+        <div class="menu-item" onclick="location.href='/all_order'">订单总预览</div>
+        <div class="menu-item" onclick="location.href='/visual'">数据可视化分析</div>
+        <div class="menu-item">用户管理</div>
+        <div class="menu-item">系统设置</div>
+        <div class="menu-item" onclick="location.href='/logout'">退出登录</div>
+    </div>
+    <div class="main">
+        <div class="top">
+            <h2>全部订单总览</h2>
+            <select onchange="location.href=this.value">
+                <option value="/all_order">全部城市</option>
+                {% for c in citys %}
+                <option value="/city_order/{{c.city_id}}">{{c.city_name}}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <table>
+            <tr>
+                <th>编号+城市</th>
+                <th>平台</th>
+                <th>金额</th>
+                <th>阿姨提成</th>
+                <th>顾客</th>
+                <th>电话</th>
+                <th>地址</th>
+                <th>阿姨</th>
+                <th>评分</th>
+            </tr>
+            {% for o in orders %}
+            <tr>
+                <td>{{o.order_id}} - {{o.city_name}}</td>
+                <td>{{o.platform}}</td>
+                <td>{{o.order_money}}</td>
+                <td>{{o.aunt_commission}}</td>
+                <td>{{o.customer_name}}</td>
+                <td>{{o.customer_phone}}</td>
+                <td>{{o.address}}</td>
+                <td>{{o.aunt_name}}</td>
+                <td>{{o.customer_score if o.customer_score else '无'}}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</body>
+</html>

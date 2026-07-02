@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>修改订单</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:微软雅黑}
+        body{display:flex;height:100vh;overflow:hidden}
+        .sidebar{width:240px;background:#165dff;color:white;padding-top:30px}
+        .sidebar-title{font-size:26px;text-align:center;padding-bottom:20px;margin:0 15px;border-bottom:1px solid rgba(255,255,255,0.2)}
+        .menu-item{padding:14px 25px;cursor:pointer}
+        .menu-item:hover{background:rgba(255,255,255,0.15)}
+        .main{flex:1;background:#f5f7fa;padding:30px;overflow-y:auto}
+        .top{margin-bottom:25px}
+        .top h2{font-size:28px;color:#333}
+        .back{color:#165dff;text-decoration:none;font-size:16px;margin-bottom:10px;display:inline-block}
+        .modal{background:white;padding:35px;border-radius:12px;width:600px;margin:0 auto;box-shadow:0 2px 10px rgba(0,0,0,0.05)}
+        .modal h3{margin-bottom:20px;color:#333;font-size:20px}
+        .form-item{margin-bottom:18px}
+        .form-item label{display:block;margin-bottom:8px;color:#666;font-size:15px}
+        .form-item input, .form-item select{width:100%;height:42px;padding:0 12px;border:1px solid #ddd;border-radius:8px;font-size:16px}
+        .btns{display:flex;gap:15px;justify-content:flex-end;margin-top:25px}
+        .btn{padding:10px 20px;border-radius:8px;cursor:pointer;font-size:16px;border:none}
+        .cancel-btn{background:#f0f0f0;color:#666}
+        .confirm-btn{background:#165dff;color:white}
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-title">Lan猫网络</div>
+        <div class="menu-item" onclick="location.href='/home'">首页总览</div>
+        <div class="menu-item" onclick="location.href='/order_city'">订单信息</div>
+        <div class="menu-item" onclick="location.href='/all_order'">订单总预览</div>
+        <div class="menu-item" onclick="location.href='/visual'">数据可视化分析</div>
+        <div class="menu-item">用户管理</div>
+        <div class="menu-item">系统设置</div>
+        <div class="menu-item" onclick="location.href='/logout'">退出登录</div>
+    </div>
+    <div class="main">
+        <div class="top">
+            <a href="/city_order/{{order.city_id}}" class="back">← 返回订单列表</a>
+            <h2>修改订单（编号：{{order.order_id}}）</h2>
+        </div>
+        <div class="modal">
+            <form method="post" action="/save_order">
+                <input type="hidden" name="order_id" value="{{order.order_id}}">
+                <div class="form-item">
+                    <label>所属城市</label>
+                    <select name="city_id" required>
+                        {% for c in all_citys %}
+                        <option value="{{c.city_id}}" {% if c.city_id == order.city_id %}selected{% endif %}>{{c.city_name}}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-item">
+                    <label>下单平台</label>
+                    <input name="platform" value="{{order.platform}}" required>
+                </div>
+                <div class="form-item">
+                    <label>订单金额</label>
+                    <input name="order_money" type="number" value="{{order.order_money}}" required>
+                </div>
+                <div class="form-item">
+                    <label>阿姨提成</label>
+                    <input name="aunt_commission" type="number" value="{{order.aunt_commission}}" required>
+                </div>
+                <div class="form-item">
+                    <label>顾客姓名</label>
+                    <input name="customer_name" value="{{order.customer_name}}" required>
+                </div>
+                <div class="form-item">
+                    <label>顾客电话</label>
+                    <input name="customer_phone" value="{{order.customer_phone}}" required>
+                </div>
+                <div class="form-item">
+                    <label>顾客地址</label>
+                    <input name="address" value="{{order.address}}" required>
+                </div>
+                <div class="form-item">
+                    <label>阿姨姓名</label>
+                    <input name="aunt_name" value="{{order.aunt_name}}" required>
+                </div>
+                <div class="form-item">
+                    <label>阿姨电话</label>
+                    <input name="aunt_phone" value="{{order.aunt_phone}}" required>
+                </div>
+                <div class="form-item">
+                    <label>顾客评分</label>
+                    <input name="customer_score" value="{{order.customer_score if order.customer_score else ''}}" placeholder="选填">
+                </div>
+                <div class="btns">
+                    <a href="/city_order/{{order.city_id}}" class="btn cancel-btn">取消</a>
+                    <button type="submit" class="btn confirm-btn">保存修改</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
